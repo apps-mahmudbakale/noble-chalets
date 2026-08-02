@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@theme {
+  --font-geist: 'Geist', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+
+  --color-primary-main: #004ac6;
+  --color-primary-container: #2563eb;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #eeefff;
+
+  --color-secondary-main: #006591;
+  --color-secondary-container: #39b8fd;
+  --color-tertiary-main: #943700;
+
+  --color-navy-dark: #0A2540;
+  --color-app-bg: #f8f9ff;
+  --color-surface-base: #ffffff;
+  --color-surface-subtle: #f8fafc;
+  --color-surface-container: #e5eeff;
+  --color-surface-dim: #cbdbf5;
+
+  --color-border-low: #E2E8F0;
+  --color-outline-muted: #737686;
+
+  --color-success-main: #10B981;
+  --color-warning-main: #F59E0B;
+  --color-danger-main: #EF4444;
+}
+
+/* Glassmorphism & Custom Effects */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.glass-nav {
+  background: rgba(10, 37, 64, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.subtle-shadow {
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.floating-shadow {
+  box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.primary-btn-glow {
+  box-shadow: inset 0px 1px 0px rgba(255, 255, 255, 0.25), 0px 4px 12px rgba(37, 99, 235, 0.3);
+}
