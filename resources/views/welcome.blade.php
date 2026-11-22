@@ -90,7 +90,7 @@
     <div class="relative h-72 overflow-hidden">
         <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000" alt="{{ $suite->name }}" src="{{ $suite->image_url }}"/>
         <div class="absolute top-4 right-4 bg-primary text-white px-4 py-1.5 rounded text-label-sm font-bold shadow-md tracking-wider">
-            {{ $suite->tagline ?? ($suite->currency . number_format($suite->price_per_night) . '/NT') }}
+            {{ $suite->tagline ?? (\App\Models\Suite::money($suite->price_per_night, $suite->currency) . '/NT') }}
         </div>
         @if($suite->bedrooms)
         <div class="absolute bottom-4 left-4 bg-navy-dark/80 backdrop-blur-md text-white px-3 py-1 rounded text-xs font-medium">
@@ -199,60 +199,28 @@
 </div>
 
 <!-- Gallery Grid -->
+@php
+    $galleryImages = [
+        ['file' => 'chalet-bedroom.jpeg', 'alt' => 'Chalet bedroom', 'categories' => 'interior', 'label' => 'Interior', 'title' => 'Restful Bedroom Retreat', 'span' => 'md:col-span-2'],
+        ['file' => 'kitchenette.jpeg', 'alt' => 'Suite kitchenette', 'categories' => 'interior dining', 'label' => 'Interior &amp; Dining', 'title' => 'Private Kitchenette', 'span' => ''],
+        ['file' => 'terrace-railings.jpeg', 'alt' => 'Chalet terrace', 'categories' => 'exterior', 'label' => 'Exterior', 'title' => 'Terrace &amp; Views', 'span' => ''],
+        ['file' => 'spa-bathroom.jpeg', 'alt' => 'Spa bathroom', 'categories' => 'wellness', 'label' => 'Wellness', 'title' => 'Spa Bathroom', 'span' => ''],
+        ['file' => 'patio-doors.jpeg', 'alt' => 'Patio doors', 'categories' => 'interior', 'label' => 'Interior', 'title' => 'Light-Filled Living', 'span' => ''],
+        ['file' => 'patio-view.jpeg', 'alt' => 'Patio view', 'categories' => 'exterior', 'label' => 'Exterior', 'title' => 'Mountain Patio', 'span' => 'md:col-span-2'],
+        ['file' => 'lounge-patio.jpeg', 'alt' => 'Lounge with patio access', 'categories' => 'interior', 'label' => 'Interior', 'title' => 'Lounge &amp; Patio', 'span' => ''],
+        ['file' => 'wardrobe-detail.jpeg', 'alt' => 'Wardrobe detail', 'categories' => 'interior', 'label' => 'Interior', 'title' => 'Thoughtful Details', 'span' => ''],
+    ];
+@endphp
 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-    <!-- Gallery Item 1 -->
-    <div class="gallery-item exterior relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md">
-        <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80" alt="Alpine Chalet Exterior" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+    @foreach($galleryImages as $image)
+    <div class="gallery-item {{ $image['categories'] }} relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md {{ $image['span'] }}">
+        <img src="{{ asset('images/gallery/'.$image['file']) }}" alt="{{ $image['alt'] }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
         <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Exterior</span>
-            <h4 class="font-display text-white text-xl font-bold">Matterhorn Chalet Peak</h4>
+            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">{!! $image['label'] !!}</span>
+            <h4 class="font-display text-white text-xl font-bold">{!! $image['title'] !!}</h4>
         </div>
     </div>
-
-    <!-- Gallery Item 2 -->
-    <div class="gallery-item interior relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md md:col-span-2">
-        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhOMbHjovR8-T6ZjP7SVaTlsKyrBJcNJkSWsrStw--7Z8B3pzql2xljTqMPcbsbbGaEcfJIznomVVs1JDEvHJEsJJ1yVXNXlAZ7Bep6iXEINEr0Blu6V-ayuIKOP2cUtxPNUJrjWZT1xFilpQXJEHD5wTh24YGI-q7Vzycu9SGEqTAVbw3VBT5LDNVAUWylAj63s0S7ow6h62nTT1XOcifRPbUaqpKodFMkxW0RHSUTMnFbNizEN64h2gxJBwu4-005mADNW9ICqio" alt="Master Suite Living Area" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Interior</span>
-            <h4 class="font-display text-white text-2xl font-bold">Grand Lounge &amp; Fireplace Suite</h4>
-        </div>
-    </div>
-
-    <!-- Gallery Item 3 -->
-    <div class="gallery-item wellness relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md">
-        <img src="https://images.unsplash.com/photo-1584132967334-10e028bd69f7?auto=format&fit=crop&w=1000&q=80" alt="Heated Hydrotherapy Spa" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Wellness</span>
-            <h4 class="font-display text-white text-xl font-bold">Heated Hydrotherapy Bath</h4>
-        </div>
-    </div>
-
-    <!-- Gallery Item 4 -->
-    <div class="gallery-item interior relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md">
-        <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA16SdCN1SeLt2MkYPLIewvR74OsU14ZFUJxHYSzrIjOROeTs9-TuXBz0o3Z3Y8LPv_NGRLLIlMQAIx5sAV1HVXFwgBKQeW5eDKdpHe3wvijtPQ1tanlVGiO47dkQqGwLuO6RvmEmm8ANwhepnvHUEXQUePXI6g9-QQ9MOCPRYCkHReOdOuV7dqYKr_CJe1TdjtAiscBhWwI9K1BGL5s-AsC05GeZ3cUHC4Ut1IBkAkl1dJh_8IF-O7_lH1wOA6u27auUXFO1bcROiu" alt="Skyview Bedroom Loft" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Interior</span>
-            <h4 class="font-display text-white text-xl font-bold">Skyview Bedroom Suite</h4>
-        </div>
-    </div>
-
-    <!-- Gallery Item 5 -->
-    <div class="gallery-item dining relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md md:col-span-2">
-        <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1000&q=80" alt="Private Butler Dining Service" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Culinary</span>
-            <h4 class="font-display text-white text-2xl font-bold">Private Chef Tasting Table</h4>
-        </div>
-    </div>
-
-    <!-- Gallery Item 6 -->
-    <div class="gallery-item exterior relative h-80 rounded-lg overflow-hidden group border border-outline-variant/30 shadow-md">
-        <img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80" alt="Verbier Snow Sanctuary" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-navy-dark/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
-            <span class="text-xs uppercase font-label-md tracking-widest text-secondary-container font-bold">Exterior</span>
-            <h4 class="font-display text-white text-xl font-bold">Verbier Ski-In Chalet</h4>
-        </div>
-    </div>
+    @endforeach
 </div>
 </div>
 </section>

@@ -14,27 +14,44 @@
                 <p class="text-xs text-slate-300">Enter your credentials to access Noble Chalets portal</p>
             </div>
 
+            @if (session('error'))
+                <div class="px-4 py-3 rounded-xl bg-[#7f1d1d]/40 border border-[#ef4444]/40 text-sm text-red-100">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <!-- Login Form -->
-            <form action="/dashboard" method="GET" class="space-y-4">
+            <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
+                @csrf
+
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Email Address</label>
-                    <input type="email" value="mahmud@noblechalets.ch" required class="w-full bg-[#081e35] border border-slate-700 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#39b8fd] focus:ring-2 focus:ring-[#39b8fd]/20 transition-all">
+                    <label for="email" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Email Address</label>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="w-full bg-[#081e35] border border-slate-700 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#39b8fd] focus:ring-2 focus:ring-[#39b8fd]/20 transition-all">
+                    @error('email')
+                        <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Password</label>
-                        <a href="#" class="text-xs text-[#39b8fd] hover:underline">Forgot?</a>
-                    </div>
-                    <input type="password" value="••••••••••••" required class="w-full bg-[#081e35] border border-slate-700 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#39b8fd] focus:ring-2 focus:ring-[#39b8fd]/20 transition-all">
+                    <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Password</label>
+                    <input id="password" name="password" type="password" required autocomplete="current-password" class="w-full bg-[#081e35] border border-slate-700 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#39b8fd] focus:ring-2 focus:ring-[#39b8fd]/20 transition-all">
+                    @error('password')
+                        <p class="mt-1 text-xs text-red-300">{{ $message }}</p>
+                    @enderror
                 </div>
+
+                <label class="flex items-center gap-2 text-xs text-slate-300">
+                    <input type="checkbox" name="remember" value="1" class="w-3.5 h-3.5 rounded border-slate-600 bg-[#081e35] text-[#004ac6] focus:ring-[#39b8fd]">
+                    Remember me
+                </label>
 
                 <button type="submit" class="w-full py-3 bg-[#004ac6] hover:bg-[#2563eb] text-white font-['Geist'] font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-[#004ac6]/40 transition-all">
                     Sign In to Dashboard
                 </button>
             </form>
 
-            <div class="pt-4 border-t border-slate-800 text-center">
+            <div class="pt-4 border-t border-slate-800 text-center space-y-2">
+                <p class="text-[11px] text-slate-500">Demo access: mahmud@noblechalets.ch / password</p>
                 <a href="/" class="text-xs text-slate-400 hover:text-white transition-colors">
                     ← Back to Guest Landing Page
                 </a>

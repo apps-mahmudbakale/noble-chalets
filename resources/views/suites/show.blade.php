@@ -76,7 +76,7 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface selection:bg-secondary-container selection:text-on-secondary-container" x-data="{ bookingModalOpen: false }">
+<body class="bg-background text-on-surface selection:bg-secondary-container selection:text-on-secondary-container" x-data="{ bookingModalOpen: {{ $errors->any() ? 'true' : 'false' }} }">
 
 <!-- TopNavBar -->
 <nav class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-md border-b border-outline-variant/30 shadow-sm" x-data="{ mobileMenuOpen: false }">
@@ -195,7 +195,7 @@
                         <div class="bg-primary text-white rounded-xl p-8 shadow-lg">
                             <div class="mb-6">
                                 <p class="font-body-sm opacity-90 mb-2">Starting from</p>
-                                <p class="font-display text-4xl font-bold">{{ $suite->currency ?? '$' }}{{ number_format($suite->price_per_night ?? 0) }}</p>
+                                <p class="font-display text-4xl font-bold">{{ \App\Models\Suite::money($suite->price_per_night, $suite->currency) }}</p>
                                 <p class="font-body-sm opacity-80">per night</p>
                             </div>
                             <button @click="bookingModalOpen = true" class="w-full bg-white text-primary py-3.5 px-6 rounded-lg font-label-md font-bold uppercase tracking-widest hover:bg-surface-container-low transition-all shadow-lg active:scale-95">
@@ -242,21 +242,13 @@
         <div class="max-w-container-max mx-auto">
             <h2 class="font-display text-headline-lg md:text-5xl text-primary mb-12 text-center">Gallery</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($suite->galleryImages() as $image)
                 <div class="rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all group cursor-pointer">
                     <div class="relative h-64 overflow-hidden">
-                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="{{ $suite->image_url }}" alt="{{ $suite->name }}"/>
+                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="{{ $image['url'] }}" alt="{{ $image['alt'] }}"/>
                     </div>
                 </div>
-                <div class="rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all group cursor-pointer">
-                    <div class="relative h-64 overflow-hidden">
-                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://images.unsplash.com/photo-1631049307038-da0ec9d70304?w=600&h=400&fit=crop" alt="Bathroom"/>
-                    </div>
-                </div>
-                <div class="rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all group cursor-pointer">
-                    <div class="relative h-64 overflow-hidden">
-                        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop" alt="Kitchen"/>
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
@@ -303,39 +295,47 @@
         </button>
         <h2 class="font-display text-headline-lg md:text-4xl text-primary mb-2">Reserve {{ $suite->name }}</h2>
         <p class="text-secondary mb-8">Complete your booking details. Our concierge will confirm availability shortly.</p>
-        <form class="space-y-6">
+        <form method="POST" action="{{ route('booking.store', $suite) }}" class="space-y-6">
+            @csrf
+            @if ($errors->any())
+                <div class="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm">{{ $errors->first() }}</div>
+            @endif
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Full Name</label>
-                    <input type="text" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="Your name"/>
+                    <input type="text" name="guest_name" value="{{ old('guest_name') }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="Your name"/>
                 </div>
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Email</label>
-                    <input type="email" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="your@email.com"/>
+                    <input type="email" name="guest_email" value="{{ old('guest_email') }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="your@email.com"/>
+                </div>
+                <div>
+                    <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Phone (Optional)</label>
+                    <input type="text" name="guest_phone" value="{{ old('guest_phone') }}" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="+234 800 000 0000"/>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-in</label>
-                    <input type="date" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
+                    <input type="date" name="check_in" value="{{ old('check_in') }}" min="{{ date('Y-m-d') }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
                 </div>
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-out</label>
-                    <input type="date" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
+                    <input type="date" name="check_out" value="{{ old('check_out') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Number of Guests</label>
-                    <select class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary appearance-none transition-all outline-none">
-                        <option>1 Guest</option>
-                        <option>2 Guests</option>
-                        <option>3+ Guests</option>
+                    <select name="guests" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary appearance-none transition-all outline-none">
+                        @for ($i = 1; $i <= ($suite->max_guests ?? 4); $i++)
+                            <option value="{{ $i }}" @selected(old('guests', 1) == $i)>{{ $i }} {{ \Illuminate\Support\Str::plural('Guest', $i) }}</option>
+                        @endfor
                     </select>
                 </div>
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Special Requests</label>
-                    <input type="text" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="Any special requests..."/>
+                    <input type="text" name="special_requests" value="{{ old('special_requests') }}" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none" placeholder="Any special requests..."/>
                 </div>
             </div>
             <div class="flex flex-col sm:flex-row gap-4 pt-4">

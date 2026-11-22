@@ -5,7 +5,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-white rounded-xl p-5 border border-[#E2E8F0] subtle-shadow">
                 <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">RevPAR (MTD)</p>
-                <span class="font-['Geist'] text-3xl font-extrabold text-[#004ac6]">CHF 3,812</span>
+                <span class="font-['Geist'] text-3xl font-extrabold text-[#004ac6]">₦ 3,812</span>
                 <p class="text-xs text-[#10B981] mt-1 font-semibold">↑ +14.3% vs last month</p>
             </div>
             <div class="bg-white rounded-xl p-5 border border-[#E2E8F0] subtle-shadow">
@@ -15,12 +15,12 @@
             </div>
             <div class="bg-white rounded-xl p-5 border border-[#E2E8F0] subtle-shadow">
                 <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">ADR (Avg Daily Rate)</p>
-                <span class="font-['Geist'] text-3xl font-extrabold text-[#0b1c30]">CHF 4,290</span>
+                <span class="font-['Geist'] text-3xl font-extrabold text-[#0b1c30]">₦ 4,290</span>
                 <p class="text-xs text-slate-400 mt-1">+8.7% YOY</p>
             </div>
             <div class="bg-white rounded-xl p-5 border border-[#E2E8F0] subtle-shadow">
                 <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Total Revenue (MTD)</p>
-                <span class="font-['Geist'] text-3xl font-extrabold text-[#10B981]">CHF 412K</span>
+                <span class="font-['Geist'] text-3xl font-extrabold text-[#10B981]">₦ 412K</span>
                 <p class="text-xs text-slate-400 mt-1">91% of Q3 target</p>
             </div>
         </div>
@@ -70,10 +70,10 @@
                 <div class="space-y-4">
                     @php
                     $channels = [
-                        ['name' => 'Direct (noblechalets.ch)', 'pct' => 82, 'rev' => 'CHF 338K', 'color' => '#004ac6'],
-                        ['name' => 'Airbnb Luxe', 'pct' => 9, 'rev' => 'CHF 37K', 'color' => '#EF4444'],
-                        ['name' => 'Marriott Bonvoy Homes', 'pct' => 6, 'rev' => 'CHF 25K', 'color' => '#F59E0B'],
-                        ['name' => 'Corporate B2B', 'pct' => 3, 'rev' => 'CHF 12K', 'color' => '#10B981'],
+                        ['name' => 'Direct (noblechalets.ch)', 'pct' => 82, 'rev' => '₦ 338K', 'color' => '#004ac6'],
+                        ['name' => 'Airbnb Luxe', 'pct' => 9, 'rev' => '₦ 37K', 'color' => '#EF4444'],
+                        ['name' => 'Marriott Bonvoy Homes', 'pct' => 6, 'rev' => '₦ 25K', 'color' => '#F59E0B'],
+                        ['name' => 'Corporate B2B', 'pct' => 3, 'rev' => '₦ 12K', 'color' => '#10B981'],
                     ];
                     @endphp
 
@@ -93,7 +93,7 @@
 
                 <div class="mt-6 pt-4 border-t border-[#E2E8F0]">
                     <p class="text-xs font-bold text-[#10B981]">✓ Direct booking ratio at historic high</p>
-                    <p class="text-[11px] text-slate-400 mt-1">Commission savings of CHF 41,200 vs OTA parity</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Commission savings of ₦ 41,200 vs OTA parity</p>
                 </div>
             </div>
         </div>
@@ -120,13 +120,13 @@
                     <tbody class="divide-y divide-[#E2E8F0]">
                         @php
                         $months = [
-                            ['month' => 'January', 'nights' => 486, 'occ' => '88%', 'adr' => 'CHF 4,620', 'revpar' => 'CHF 4,066', 'rev' => 'CHF 448K', 'vs' => '+4.2%', 'ok' => true],
-                            ['month' => 'February', 'nights' => 504, 'occ' => '91%', 'adr' => 'CHF 5,100', 'revpar' => 'CHF 4,641', 'rev' => 'CHF 512K', 'vs' => '+9.8%', 'ok' => true],
-                            ['month' => 'March', 'nights' => 432, 'occ' => '78%', 'adr' => 'CHF 4,200', 'revpar' => 'CHF 3,276', 'rev' => 'CHF 362K', 'vs' => '-2.1%', 'ok' => false],
-                            ['month' => 'April', 'nights' => 378, 'occ' => '68%', 'adr' => 'CHF 3,400', 'revpar' => 'CHF 2,312', 'rev' => 'CHF 256K', 'vs' => '+1.4%', 'ok' => true],
-                            ['month' => 'May', 'nights' => 396, 'occ' => '72%', 'adr' => 'CHF 3,650', 'revpar' => 'CHF 2,628', 'rev' => 'CHF 289K', 'vs' => '+5.6%', 'ok' => true],
-                            ['month' => 'June', 'nights' => 450, 'occ' => '82%', 'adr' => 'CHF 4,100', 'revpar' => 'CHF 3,362', 'rev' => 'CHF 369K', 'vs' => '+7.2%', 'ok' => true],
-                            ['month' => 'July (MTD)', 'nights' => 310, 'occ' => '89%', 'adr' => 'CHF 4,290', 'revpar' => 'CHF 3,818', 'rev' => 'CHF 412K', 'vs' => '+14.3%', 'ok' => true],
+                            ['month' => 'January', 'nights' => 486, 'occ' => '88%', 'adr' => '₦ 4,620', 'revpar' => '₦ 4,066', 'rev' => '₦ 448K', 'vs' => '+4.2%', 'ok' => true],
+                            ['month' => 'February', 'nights' => 504, 'occ' => '91%', 'adr' => '₦ 5,100', 'revpar' => '₦ 4,641', 'rev' => '₦ 512K', 'vs' => '+9.8%', 'ok' => true],
+                            ['month' => 'March', 'nights' => 432, 'occ' => '78%', 'adr' => '₦ 4,200', 'revpar' => '₦ 3,276', 'rev' => '₦ 362K', 'vs' => '-2.1%', 'ok' => false],
+                            ['month' => 'April', 'nights' => 378, 'occ' => '68%', 'adr' => '₦ 3,400', 'revpar' => '₦ 2,312', 'rev' => '₦ 256K', 'vs' => '+1.4%', 'ok' => true],
+                            ['month' => 'May', 'nights' => 396, 'occ' => '72%', 'adr' => '₦ 3,650', 'revpar' => '₦ 2,628', 'rev' => '₦ 289K', 'vs' => '+5.6%', 'ok' => true],
+                            ['month' => 'June', 'nights' => 450, 'occ' => '82%', 'adr' => '₦ 4,100', 'revpar' => '₦ 3,362', 'rev' => '₦ 369K', 'vs' => '+7.2%', 'ok' => true],
+                            ['month' => 'July (MTD)', 'nights' => 310, 'occ' => '89%', 'adr' => '₦ 4,290', 'revpar' => '₦ 3,818', 'rev' => '₦ 412K', 'vs' => '+14.3%', 'ok' => true],
                         ];
                         @endphp
 
@@ -162,7 +162,7 @@
             </div>
             <div class="bg-white rounded-xl p-5 border border-[#E2E8F0] subtle-shadow">
                 <h4 class="font-['Geist'] text-sm font-bold text-[#0b1c30] mb-2">Pace Forecast (Q3/Q4)</h4>
-                <span class="font-['Geist'] text-3xl font-bold text-[#F59E0B]">CHF 1.42M</span>
+                <span class="font-['Geist'] text-3xl font-bold text-[#F59E0B]">₦ 1.42M</span>
                 <p class="text-xs text-slate-400 mt-1">91% of Winter 2026/27 target achieved</p>
             </div>
         </div>

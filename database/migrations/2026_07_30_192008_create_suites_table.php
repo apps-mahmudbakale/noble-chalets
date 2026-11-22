@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('tagline')->nullable();
             $table->decimal('price_per_night', 10, 2);
-            $table->string('currency')->default('CHF');
+            $table->string('currency', 10)->default('NGN');
             $table->string('image_url');
             $table->text('description')->nullable();
             $table->json('features')->nullable();

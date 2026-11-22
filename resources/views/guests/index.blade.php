@@ -50,12 +50,12 @@
                     <tbody class="divide-y divide-[#E2E8F0]">
                         @php
                         $guests = [
-                            ['initials' => 'AS', 'name' => 'Lord Alexander Sterling', 'title' => 'Returning Guest', 'nat' => '🇬🇧 United Kingdom', 'chalet' => 'Grand Matterhorn Suite', 'stays' => 14, 'spend' => 'CHF 412,800', 'status' => 'In-House', 'stype' => 'success'],
-                            ['initials' => 'ER', 'name' => 'Dr. Elena Rostova', 'title' => 'VIP Client', 'nat' => '🇷🇺 Russia', 'chalet' => 'Verbier Alpine Sanctuary', 'stays' => 9, 'spend' => 'CHF 220,500', 'status' => 'Arriving Today', 'stype' => 'info'],
-                            ['initials' => 'MV', 'name' => 'Marcus & Sophie Vance', 'title' => 'Anniversary Stay', 'nat' => '🇺🇸 United States', 'chalet' => 'St. Moritz Royal Penthouse', 'stays' => 5, 'spend' => 'CHF 261,000', 'status' => 'Confirmed', 'stype' => 'warning'],
-                            ['initials' => 'HK', 'name' => 'Sheikh Hassan Al-Khatib', 'title' => 'Diamond Member', 'nat' => '🇦🇪 UAE', 'chalet' => 'Gstaad Heritage Chalet', 'stays' => 22, 'spend' => 'CHF 1.2M', 'status' => 'In-House', 'stype' => 'success'],
-                            ['initials' => 'LB', 'name' => 'Lena Brandt-Fischer', 'title' => 'Corporate Guest', 'nat' => '🇩🇪 Germany', 'chalet' => 'Zermatt Peak Premium', 'stays' => 3, 'spend' => 'CHF 84,300', 'status' => 'Checked Out', 'stype' => 'neutral'],
-                            ['initials' => 'JM', 'name' => 'Jean-Pierre Moreau', 'title' => 'Returning Guest', 'nat' => '🇫🇷 France', 'chalet' => 'Courchevel Summit Retreat', 'stays' => 7, 'spend' => 'CHF 168,000', 'status' => 'Confirmed', 'stype' => 'warning'],
+                            ['initials' => 'AS', 'name' => 'Lord Alexander Sterling', 'title' => 'Returning Guest', 'nat' => '🇬🇧 United Kingdom', 'chalet' => 'Grand Matterhorn Suite', 'stays' => 14, 'spend' => '₦ 412,800', 'status' => 'In-House', 'stype' => 'success'],
+                            ['initials' => 'ER', 'name' => 'Dr. Elena Rostova', 'title' => 'VIP Client', 'nat' => '🇷🇺 Russia', 'chalet' => 'Verbier Alpine Sanctuary', 'stays' => 9, 'spend' => '₦ 220,500', 'status' => 'Arriving Today', 'stype' => 'info'],
+                            ['initials' => 'MV', 'name' => 'Marcus & Sophie Vance', 'title' => 'Anniversary Stay', 'nat' => '🇺🇸 United States', 'chalet' => 'St. Moritz Royal Penthouse', 'stays' => 5, 'spend' => '₦ 261,000', 'status' => 'Confirmed', 'stype' => 'warning'],
+                            ['initials' => 'HK', 'name' => 'Sheikh Hassan Al-Khatib', 'title' => 'Diamond Member', 'nat' => '🇦🇪 UAE', 'chalet' => 'Gstaad Heritage Chalet', 'stays' => 22, 'spend' => '₦ 1.2M', 'status' => 'In-House', 'stype' => 'success'],
+                            ['initials' => 'LB', 'name' => 'Lena Brandt-Fischer', 'title' => 'Corporate Guest', 'nat' => '🇩🇪 Germany', 'chalet' => 'Zermatt Peak Premium', 'stays' => 3, 'spend' => '₦ 84,300', 'status' => 'Checked Out', 'stype' => 'neutral'],
+                            ['initials' => 'JM', 'name' => 'Jean-Pierre Moreau', 'title' => 'Returning Guest', 'nat' => '🇫🇷 France', 'chalet' => 'Courchevel Summit Retreat', 'stays' => 7, 'spend' => '₦ 168,000', 'status' => 'Confirmed', 'stype' => 'warning'],
                         ];
                         $stypeMap = ['success' => 'bg-[#d1fae5] text-[#065f46]', 'info' => 'bg-[#e5eeff] text-[#004ac6]', 'warning' => 'bg-[#fef3c7] text-[#92400e]', 'neutral' => 'bg-slate-100 text-slate-600'];
                         @endphp
@@ -121,11 +121,11 @@
                 <div class="space-y-4">
                     @php
                     $top = [
-                        ['rank' => 1, 'name' => 'Sheikh Hassan Al-Khatib', 'spend' => 'CHF 1.2M', 'color' => 'text-[#F59E0B]'],
-                        ['rank' => 2, 'name' => 'Lord Alexander Sterling', 'spend' => 'CHF 412K', 'color' => 'text-slate-300'],
-                        ['rank' => 3, 'name' => 'Marcus & Sophie Vance', 'spend' => 'CHF 261K', 'color' => 'text-[#b45309]'],
-                        ['rank' => 4, 'name' => 'Dr. Elena Rostova', 'spend' => 'CHF 220K', 'color' => 'text-slate-400'],
-                        ['rank' => 5, 'name' => 'Jean-Pierre Moreau', 'spend' => 'CHF 168K', 'color' => 'text-slate-400'],
+                        ['rank' => 1, 'name' => 'Sheikh Hassan Al-Khatib', 'spend' => '₦ 1.2M', 'color' => 'text-[#F59E0B]'],
+                        ['rank' => 2, 'name' => 'Lord Alexander Sterling', 'spend' => '₦ 412K', 'color' => 'text-slate-300'],
+                        ['rank' => 3, 'name' => 'Marcus & Sophie Vance', 'spend' => '₦ 261K', 'color' => 'text-[#b45309]'],
+                        ['rank' => 4, 'name' => 'Dr. Elena Rostova', 'spend' => '₦ 220K', 'color' => 'text-slate-400'],
+                        ['rank' => 5, 'name' => 'Jean-Pierre Moreau', 'spend' => '₦ 168K', 'color' => 'text-slate-400'],
                     ];
                     @endphp
                     @foreach($top as $t)

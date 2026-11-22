@@ -11,10 +11,10 @@
 
             <x-stat-card 
                 title="Monthly Revenue (ADR)" 
-                value="CHF 148,500" 
+                value="₦ 148,500" 
                 change="12.4%" 
                 :positive="true"
-                subtitle="Avg. CHF 4,320 / chalet / night" />
+                subtitle="Avg. ₦ 4,320 / chalet / night" />
 
             <x-stat-card 
                 title="Pending Check-Ins" 
@@ -106,7 +106,7 @@
                                     <td class="py-3.5 px-4 font-semibold text-on-surface">Lord Alexander Sterling</td>
                                     <td class="py-3.5 px-4 text-secondary">Grand Matterhorn Suite</td>
                                     <td class="py-3.5 px-4 text-secondary">Jul 28 - Aug 04</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">CHF 29,400</td>
+                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 29,400</td>
                                     <td class="py-3.5 px-4">
                                         <x-badge type="success">Checked In</x-badge>
                                     </td>
@@ -115,7 +115,7 @@
                                     <td class="py-3.5 px-4 font-semibold text-on-surface">Dr. Elena Rostova</td>
                                     <td class="py-3.5 px-4 text-secondary">Verbier Alpine Sanctuary</td>
                                     <td class="py-3.5 px-4 text-secondary">Jul 30 - Aug 06</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">CHF 24,500</td>
+                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 24,500</td>
                                     <td class="py-3.5 px-4">
                                         <x-badge type="info">Arrival Today</x-badge>
                                     </td>
@@ -124,7 +124,7 @@
                                     <td class="py-3.5 px-4 font-semibold text-on-surface">Marcus & Sophie Vance</td>
                                     <td class="py-3.5 px-4 text-secondary">St. Moritz Royal Penthouse</td>
                                     <td class="py-3.5 px-4 text-secondary">Aug 01 - Aug 10</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">CHF 52,200</td>
+                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 52,200</td>
                                     <td class="py-3.5 px-4">
                                         <x-badge type="warning">Deposit Paid</x-badge>
                                     </td>
@@ -140,8 +140,8 @@
                 <!-- Housekeeping Quick Overview Card -->
                 <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 subtle-shadow">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="font-['Geist'] text-base font-bold text-on-surface">Housekeeping Today</h2>
-                        <a href="/housekeeping" class="text-xs text-primary font-semibold hover:underline">Manage</a>
+                        <h2 class="font-['Geist'] text-base font-bold text-on-surface">Room Readiness</h2>
+                        <a href="{{ route('rooms.index') }}" class="text-xs text-primary font-semibold hover:underline">Manage</a>
                     </div>
 
                     <div class="space-y-3">
@@ -194,8 +194,8 @@
                             <span>Update Room Status</span>
                             <span>→</span>
                         </a>
-                        <a href="/maintenance" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-semibold text-on-primary transition-all">
-                            <span>Report Maintenance Issue</span>
+                        <a href="{{ route('staff.index') }}" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-semibold text-on-primary transition-all">
+                            <span>Manage Staff Roster</span>
                             <span>→</span>
                         </a>
                     </div>

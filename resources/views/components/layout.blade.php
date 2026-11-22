@@ -79,6 +79,12 @@
                 <x-header title="{{ $title ?? 'Dashboard' }}" subtitle="{{ $subtitle ?? '' }}" />
 
                 <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+                    @if (session('status'))
+                        <div class="mb-4 px-4 py-3 rounded-lg bg-[#d1fae5] border border-[#10B981]/30 text-sm font-medium text-[#065f46]">
+                            {{ session('status') }}
+                        </div>
+                    @endif
+
                     {{ $slot }}
                 </main>
             </div>
