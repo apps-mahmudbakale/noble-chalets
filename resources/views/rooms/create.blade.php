@@ -1,6 +1,6 @@
 <x-layout title="Add Room" subtitle="Create a new room or apartment listing">
     <div class="max-w-4xl">
-        <form method="POST" action="{{ route('rooms.store') }}" class="bg-white rounded-xl border border-[#E2E8F0] subtle-shadow p-6 space-y-6">
+        <form method="POST" action="{{ route('rooms.store') }}" enctype="multipart/form-data" class="bg-white rounded-xl border border-[#E2E8F0] subtle-shadow p-6 space-y-6">
             @csrf
             @include('rooms._form')
 

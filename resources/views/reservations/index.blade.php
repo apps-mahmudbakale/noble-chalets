@@ -11,8 +11,11 @@
     </div>
 
     <div class="bg-white rounded-xl border border-[#E2E8F0] subtle-shadow overflow-hidden">
-        <div class="p-4 border-b border-[#E2E8F0] bg-[#f8f9ff]">
+        <div class="p-4 border-b border-[#E2E8F0] bg-[#f8f9ff] flex items-center justify-between">
             <h3 class="font-semibold text-sm text-[#0b1c30]">All Reservations</h3>
+            <a href="{{ route('reservations.create') }}" class="px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:brightness-110 transition-all">
+                + New Booking
+            </a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">

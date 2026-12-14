@@ -4,29 +4,27 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             <x-stat-card 
                 title="Occupancy Rate" 
-                value="94.2%" 
-                change="4.8%" 
-                :positive="true"
-                subtitle="17 of 18 chalets occupied" />
+                :value="$stats['occupancy_rate'] . '%'" 
+                :change="abs($stats['occupancy_change']) . '%'" 
+                :positive="$stats['occupancy_change'] >= 0"
+                :subtitle="$stats['occupied_count'] . ' of ' . $stats['total_suites'] . ' chalets occupied'" />
 
             <x-stat-card 
-                title="Monthly Revenue (ADR)" 
-                value="₦ 148,500" 
-                change="12.4%" 
-                :positive="true"
-                subtitle="Avg. ₦ 4,320 / chalet / night" />
+                title="Monthly Revenue" 
+                :value="'₦ ' . number_format($stats['monthly_revenue'], 0)" 
+                :change="abs($stats['revenue_change']) . '%'" 
+                :positive="$stats['revenue_change'] >= 0"
+                :subtitle="'Avg. ₦ ' . number_format($stats['adr'], 0) . ' / night (ADR)'" />
 
             <x-stat-card 
                 title="Pending Check-Ins" 
-                value="6 Guests" 
-                subtitle="Expected arrival by 18:00" />
+                :value="$stats['pending_check_ins'] . ' ' . ($stats['pending_check_ins'] === 1 ? 'Guest' : 'Guests')" 
+                subtitle="Expected arrival today" />
 
             <x-stat-card 
-                title="Active Maintenance" 
-                value="2 Tickets" 
-                change="1" 
-                :positive="false"
-                subtitle="Spa heating & Wi-Fi router" />
+                title="Room Status" 
+                :value="$stats['ready_rooms'] . ' Ready'" 
+                :subtitle="$stats['in_progress_rooms'] . ' in progress, ' . $stats['pending_clean_rooms'] . ' pending'" />
         </div>
 
         <!-- Main Dashboard Grid -->
@@ -38,43 +36,25 @@
                     <div class="flex items-center justify-between mb-6">
                         <div>
                             <h2 class="font-['Geist'] text-lg font-bold text-on-surface">Weekly Occupancy Forecast</h2>
-                            <p class="text-xs text-secondary font-medium">Jul 30, 2026 - Aug 06, 2026</p>
+                            <p class="text-xs text-secondary font-medium">{{ $weeklyForecast[0]['date']->format('M d, Y') }} - {{ $weeklyForecast[6]['date']->format('M d, Y') }}</p>
                         </div>
                         <a href="/reservations" class="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary font-['Geist'] text-xs font-semibold rounded-lg transition-all">
                             Open Calendar →
                         </a>
                     </div>
 
-                    <!-- Visual Bar Graph Mockup -->
+                    <!-- Visual Bar Graph -->
                     <div class="grid grid-cols-7 gap-3 items-end h-44 pt-4 border-b border-outline-variant/30 pb-4">
+                        @foreach($weeklyForecast as $forecast)
                         <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-secondary rounded-t-md h-[90%]" title="Thu: 90%"></div>
-                            <span class="text-[11px] font-semibold text-secondary">Thu</span>
+                            <div class="w-full {{ $forecast['occupancy'] >= 95 ? 'bg-primary' : 'bg-secondary' }} rounded-t-md" 
+                                 style="height: {{ $forecast['occupancy'] }}%"
+                                 title="{{ $forecast['day'] }}: {{ number_format($forecast['occupancy'], 1) }}%"></div>
+                            <span class="text-[11px] font-semibold {{ $forecast['occupancy'] >= 95 ? 'text-primary font-bold' : 'text-secondary' }}">
+                                {{ $forecast['day'] }}
+                            </span>
                         </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-secondary rounded-t-md h-[95%]" title="Fri: 95%"></div>
-                            <span class="text-[11px] font-semibold text-secondary">Fri</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-primary rounded-t-md h-[100%]" title="Sat: 100%"></div>
-                            <span class="text-[11px] font-semibold text-primary font-bold">Sat</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-primary rounded-t-md h-[100%]" title="Sun: 100%"></div>
-                            <span class="text-[11px] font-semibold text-primary font-bold">Sun</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-secondary rounded-t-md h-[85%]" title="Mon: 85%"></div>
-                            <span class="text-[11px] font-semibold text-secondary">Mon</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-secondary rounded-t-md h-[88%]" title="Tue: 88%"></div>
-                            <span class="text-[11px] font-semibold text-secondary">Tue</span>
-                        </div>
-                        <div class="flex flex-col items-center gap-2 h-full justify-end">
-                            <div class="w-full bg-secondary rounded-t-md h-[92%]" title="Wed: 92%"></div>
-                            <span class="text-[11px] font-semibold text-secondary">Wed</span>
-                        </div>
+                        @endforeach
                     </div>
 
                     <div class="flex items-center justify-between pt-4 text-xs font-medium text-secondary">
@@ -87,7 +67,7 @@
                 <div class="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30 subtle-shadow">
                     <div class="flex items-center justify-between mb-4">
                         <h2 class="font-['Geist'] text-lg font-bold text-on-surface">Recent Reservation Activity</h2>
-                        <a href="/reservations" class="text-xs text-primary font-semibold hover:underline">View All (24)</a>
+                        <a href="/reservations" class="text-xs text-primary font-semibold hover:underline">View All ({{ $totalBookings }})</a>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -102,33 +82,27 @@
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant/30">
+                                @forelse($recentBookings as $booking)
                                 <tr class="hover:bg-surface-container-low transition-colors">
-                                    <td class="py-3.5 px-4 font-semibold text-on-surface">Lord Alexander Sterling</td>
-                                    <td class="py-3.5 px-4 text-secondary">Grand Matterhorn Suite</td>
-                                    <td class="py-3.5 px-4 text-secondary">Jul 28 - Aug 04</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 29,400</td>
+                                    <td class="py-3.5 px-4 font-semibold text-on-surface">{{ $booking->guest_name }}</td>
+                                    <td class="py-3.5 px-4 text-secondary">{{ $booking->suite?->name ?? 'N/A' }}</td>
+                                    <td class="py-3.5 px-4 text-secondary">{{ $booking->check_in->format('M d') }} - {{ $booking->check_out->format('M d') }}</td>
+                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">{{ $booking->formattedTotal() }}</td>
                                     <td class="py-3.5 px-4">
-                                        <x-badge type="success">Checked In</x-badge>
+                                        @if($booking->status === 'confirmed')
+                                            <x-badge type="success">Confirmed</x-badge>
+                                        @elseif($booking->status === 'pending')
+                                            <x-badge type="warning">Pending</x-badge>
+                                        @else
+                                            <x-badge type="danger">Cancelled</x-badge>
+                                        @endif
                                     </td>
                                 </tr>
-                                <tr class="hover:bg-surface-container-low transition-colors">
-                                    <td class="py-3.5 px-4 font-semibold text-on-surface">Dr. Elena Rostova</td>
-                                    <td class="py-3.5 px-4 text-secondary">Verbier Alpine Sanctuary</td>
-                                    <td class="py-3.5 px-4 text-secondary">Jul 30 - Aug 06</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 24,500</td>
-                                    <td class="py-3.5 px-4">
-                                        <x-badge type="info">Arrival Today</x-badge>
-                                    </td>
+                                @empty
+                                <tr>
+                                    <td colspan="5" class="py-8 px-4 text-center text-secondary">No bookings yet.</td>
                                 </tr>
-                                <tr class="hover:bg-surface-container-low transition-colors">
-                                    <td class="py-3.5 px-4 font-semibold text-on-surface">Marcus & Sophie Vance</td>
-                                    <td class="py-3.5 px-4 text-secondary">St. Moritz Royal Penthouse</td>
-                                    <td class="py-3.5 px-4 text-secondary">Aug 01 - Aug 10</td>
-                                    <td class="py-3.5 px-4 font-['Geist'] font-bold text-on-surface">₦ 52,200</td>
-                                    <td class="py-3.5 px-4">
-                                        <x-badge type="warning">Deposit Paid</x-badge>
-                                    </td>
-                                </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
@@ -150,10 +124,10 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
                                 <div>
                                     <span class="text-xs font-bold text-on-surface block">Clean & Inspected</span>
-                                    <span class="text-[11px] text-secondary">12 Chalets ready</span>
+                                    <span class="text-[11px] text-secondary">{{ $stats['ready_rooms'] }} chalets ready</span>
                                 </div>
                             </div>
-                            <span class="font-['Geist'] font-bold text-sm text-success">12</span>
+                            <span class="font-['Geist'] font-bold text-sm text-success">{{ $stats['ready_rooms'] }}</span>
                         </div>
 
                         <div class="flex items-center justify-between p-3 rounded-lg bg-surface-container border border-outline-variant/30">
@@ -161,10 +135,10 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-warning animate-pulse"></span>
                                 <div>
                                     <span class="text-xs font-bold text-on-surface block">In Progress</span>
-                                    <span class="text-[11px] text-secondary">4 Staff assigned</span>
+                                    <span class="text-[11px] text-secondary">{{ $stats['in_progress_rooms'] }} staff assigned</span>
                                 </div>
                             </div>
-                            <span class="font-['Geist'] font-bold text-sm text-warning">4</span>
+                            <span class="font-['Geist'] font-bold text-sm text-warning">{{ $stats['in_progress_rooms'] }}</span>
                         </div>
 
                         <div class="flex items-center justify-between p-3 rounded-lg bg-surface-container border border-outline-variant/30">
@@ -172,10 +146,10 @@
                                 <span class="w-2.5 h-2.5 rounded-full bg-danger"></span>
                                 <div>
                                     <span class="text-xs font-bold text-on-surface block">Pending Deep Clean</span>
-                                    <span class="text-[11px] text-secondary">2 Turnover suites</span>
+                                    <span class="text-[11px] text-secondary">{{ $stats['pending_clean_rooms'] }} turnover suites</span>
                                 </div>
                             </div>
-                            <span class="font-['Geist'] font-bold text-sm text-danger">2</span>
+                            <span class="font-['Geist'] font-bold text-sm text-danger">{{ $stats['pending_clean_rooms'] }}</span>
                         </div>
                     </div>
                 </div>
@@ -186,6 +160,10 @@
                     <p class="text-xs text-outline-variant mb-4">Direct commands for front desk staff</p>
 
                     <div class="space-y-2">
+                        <a href="{{ route('reservations.create') }}" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary text-white hover:brightness-110 text-xs font-semibold transition-all">
+                            <span>New Booking</span>
+                            <span>→</span>
+                        </a>
                         <a href="/reservations" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-semibold text-on-primary transition-all">
                             <span>Check-In Guest</span>
                             <span>→</span>

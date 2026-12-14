@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\SuiteController;
+use App\Http\Controllers\UserController;
 use App\Models\Suite;
 use Illuminate\Support\Facades\Route;
 
@@ -28,8 +30,10 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Admin portal
 Route::middleware('admin')->group(function () {
-    Route::get('/dashboard', fn () => view('dashboard.index'))->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/reservations', [SuiteController::class, 'reservationsIndex'])->name('reservations');
+    Route::get('/reservations/create', [SuiteController::class, 'reservationCreate'])->name('reservations.create');
+    Route::post('/reservations', [SuiteController::class, 'reservationStore'])->name('reservations.store');
     Route::put('/reservations/{booking}', [SuiteController::class, 'reservationUpdate'])->name('reservations.update');
     Route::delete('/reservations/{booking}', [SuiteController::class, 'reservationDestroy'])->name('reservations.destroy');
     Route::get('/accounting', fn () => view('accounting.index'))->name('accounting');
@@ -43,4 +47,13 @@ Route::middleware('admin')->group(function () {
     Route::resource('expenses', ExpenseController::class)->except(['show']);
 
     Route::resource('staff', StaffController::class)->except(['show']);
+
+    // Users, Roles & Permissions (admin-only)
+    Route::resource('users', UserController::class)->except(['show']);
+    Route::get('/roles', [UserController::class, 'rolesIndex'])->name('roles.index');
+    Route::post('/roles', [UserController::class, 'rolesStore'])->name('roles.store');
+    Route::put('/roles/{role}', [UserController::class, 'rolesUpdate'])->name('roles.update');
+    Route::delete('/roles/{role}', [UserController::class, 'rolesDestroy'])->name('roles.destroy');
+    Route::post('/permissions', [UserController::class, 'permissionsStore'])->name('permissions.store');
+    Route::delete('/permissions/{permission}', [UserController::class, 'permissionsDestroy'])->name('permissions.destroy');
 });

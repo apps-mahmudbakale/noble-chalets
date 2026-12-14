@@ -32,6 +32,8 @@ class SuiteController extends Controller
         $data['features'] = $this->featuresFromInput($request->input('features'));
         $data['is_available'] = $request->boolean('is_available');
         $data['sort_order'] = (int) $request->input('sort_order', 0);
+        $data['image_url'] = $request->file('image')->store('suites', 'public');
+        unset($data['image']);
 
         Suite::create($data);
 
@@ -52,6 +54,16 @@ class SuiteController extends Controller
         $data['is_available'] = $request->boolean('is_available');
         $data['sort_order'] = (int) $request->input('sort_order', 0);
 
+        if ($request->hasFile('image')) {
+            // Delete the old uploaded image if it lives on the public disk (not a legacy/static URL).
+            $oldImage = $suite->getRawOriginal('image_url');
+            if ($oldImage && !str_starts_with($oldImage, 'http') && !str_starts_with($oldImage, '/')) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($oldImage);
+            }
+            $data['image_url'] = $request->file('image')->store('suites', 'public');
+        }
+
+        unset($data['image']);
         $suite->update($data);
 
         return redirect()->route('rooms.index')->with('status', 'Room updated successfully.');
@@ -66,44 +78,13 @@ class SuiteController extends Controller
 
     public function bookingStore(Request $request, Suite $suite): RedirectResponse
     {
-        $data = $request->validate([
-            'guest_name' => ['required', 'string', 'max:255'],
-            'guest_email' => ['required', 'email', 'max:255'],
-            'guest_phone' => ['nullable', 'string', 'max:50'],
-            'check_in' => ['required', 'date', 'after_or_equal:today'],
-            'check_out' => ['required', 'date', 'after:check_in'],
-            'guests' => ['required', 'integer', 'min:1', 'max:'.$suite->max_guests],
-            'special_requests' => ['nullable', 'string', 'max:1000'],
-        ], [
-            'guests.max' => 'Max '.$suite->max_guests.' guests.',
-        ]);
-        $conflict = Booking::query()
-            ->where('suite_id', $suite->id)
-            ->whereIn('status', ['pending', 'confirmed'])
-            ->where('check_in', '<', $data['check_out'])
-            ->where('check_out', '>', $data['check_in'])
-            ->exists();
-        if ($conflict) {
-            return back()->withErrors([
-                'check_in' => 'Those dates are not available.',
-            ])->withInput();
+        $data = $this->validatedBookingData($request, $suite);
+
+        if ($error = $this->bookingDateConflict($suite, $data)) {
+            return back()->withErrors($error)->withInput();
         }
-        $nights = CarbonImmutable::parse($data['check_in'])
-            ->diffInDays(CarbonImmutable::parse($data['check_out']));
-        $booking = Booking::create([
-            'reference' => $this->newReference(),
-            'suite_id' => $suite->id,
-            'guest_name' => $data['guest_name'],
-            'guest_email' => $data['guest_email'],
-            'guest_phone' => $data['guest_phone'] ?? null,
-            'check_in' => $data['check_in'],
-            'check_out' => $data['check_out'],
-            'guests' => $data['guests'],
-            'special_requests' => $data['special_requests'] ?? null,
-            'total_amount' => $nights * (float) $suite->price_per_night,
-            'currency' => $suite->currency ?: 'NGN',
-            'status' => 'pending',
-        ]);
+
+        $booking = $this->createBooking($suite, $data, 'pending');
 
         return redirect()->route('booking.confirmation', $booking);
     }
@@ -123,6 +104,35 @@ class SuiteController extends Controller
         $html .= '<p>Status: '.e(ucfirst($booking->status)).'</p><p><a href="/">Back to Home</a></p>';
 
         return response($html.'</body></html>');
+    }
+
+    public function reservationCreate(): View
+    {
+        $suites = Suite::where('is_available', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('reservations.create', compact('suites'));
+    }
+
+    public function reservationStore(Request $request): RedirectResponse
+    {
+        $meta = $request->validate([
+            'suite_id' => ['required', 'exists:suites,id'],
+            'status' => ['required', 'in:'.implode(',', Booking::STATUSES)],
+        ]);
+
+        $suite = Suite::findOrFail($meta['suite_id']);
+        $data = $this->validatedBookingData($request, $suite);
+
+        if ($error = $this->bookingDateConflict($suite, $data)) {
+            return back()->withErrors($error)->withInput();
+        }
+
+        $this->createBooking($suite, $data, $meta['status']);
+
+        return redirect()->route('reservations')->with('status', 'Booking created successfully.');
     }
 
     public function reservationsIndex(): View
@@ -157,6 +167,61 @@ class SuiteController extends Controller
         return back()->with('status', 'Booking deleted.');
     }
 
+    private function validatedBookingData(Request $request, Suite $suite): array
+    {
+        return $request->validate([
+            'guest_name' => ['required', 'string', 'max:255'],
+            'guest_email' => ['required', 'email', 'max:255'],
+            'guest_phone' => ['nullable', 'string', 'max:50'],
+            'check_in' => ['required', 'date', 'after_or_equal:today'],
+            'check_out' => ['required', 'date', 'after:check_in'],
+            'guests' => ['required', 'integer', 'min:1', 'max:'.$suite->max_guests],
+            'special_requests' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'guests.max' => 'Max '.$suite->max_guests.' guests.',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, string>|null
+     */
+    private function bookingDateConflict(Suite $suite, array $data): ?array
+    {
+        $conflict = Booking::query()
+            ->where('suite_id', $suite->id)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where('check_in', '<', $data['check_out'])
+            ->where('check_out', '>', $data['check_in'])
+            ->exists();
+
+        return $conflict ? ['check_in' => 'Those dates are not available.'] : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function createBooking(Suite $suite, array $data, string $status): Booking
+    {
+        $nights = CarbonImmutable::parse($data['check_in'])
+            ->diffInDays(CarbonImmutable::parse($data['check_out']));
+
+        return Booking::create([
+            'reference' => $this->newReference(),
+            'suite_id' => $suite->id,
+            'guest_name' => $data['guest_name'],
+            'guest_email' => $data['guest_email'],
+            'guest_phone' => $data['guest_phone'] ?? null,
+            'check_in' => $data['check_in'],
+            'check_out' => $data['check_out'],
+            'guests' => $data['guests'],
+            'special_requests' => $data['special_requests'] ?? null,
+            'total_amount' => $nights * (float) $suite->price_per_night,
+            'currency' => $suite->currency ?: 'NGN',
+            'status' => $status,
+        ]);
+    }
+
     private function newReference(): string
     {
         do {
@@ -177,9 +242,14 @@ class SuiteController extends Controller
                 'unique:suites,slug'.($suite ? ','.$suite->id : ''),
             ],
             'tagline' => ['nullable', 'string', 'max:255'],
+            'image' => [
+                $suite ? 'nullable' : 'required',
+                'image',
+                'mimes:jpeg,jpg,png,webp',
+                'max:4096',
+            ],
             'price_per_night' => ['required', 'numeric', 'min:0'],
             'currency' => ['required', 'string', 'max:10'],
-            'image_url' => ['required', 'string', 'max:2048', 'regex:/^(https?:\/\/|\/)/'],
             'description' => ['nullable', 'string'],
             'features' => ['nullable', 'string', 'max:1000'],
             'bedrooms' => ['required', 'integer', 'min:0'],

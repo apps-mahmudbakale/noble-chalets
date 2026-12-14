@@ -42,6 +42,22 @@ class Suite extends Model
         return self::money($this->price_per_night, $this->currency);
     }
 
+    public function getImageUrlAttribute(string|null $value): string|null
+    {
+        if (!$value) {
+            return null;
+        }
+
+        // Already an absolute URL or a legacy local path (e.g. /images/...)
+        if (str_starts_with($value, 'http') || str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        // Stored file path on the public disk (e.g. "suites/foo.jpg").
+        // Use a relative URL so images work regardless of APP_URL / host.
+        return '/storage/' . ltrim($value, '/');
+    }
+
     /**
      * Images shown in the suite detail gallery. The first image is the suite's
      * cover photo; the rest are local photos from the shared gallery bundle.

@@ -24,10 +24,10 @@
         </div>
 
         <!-- Quick Action Trigger Button -->
-        <button class="px-3.5 py-2 bg-primary hover:brightness-110 text-white rounded-lg font-['Geist'] text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+        <a href="{{ route('reservations.create') }}" class="px-3.5 py-2 bg-primary hover:brightness-110 text-white rounded-lg font-['Geist'] text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
             <span class="hidden sm:inline">New Booking</span>
-        </button>
+        </a>
 
         <!-- Notification Bell -->
         <button class="relative p-2 text-secondary hover:text-on-surface hover:bg-surface-container rounded-lg border border-transparent hover:border-outline-variant/30 transition-all">
