@@ -50,8 +50,7 @@
                 </button>
             </form>
 
-            <div class="pt-4 border-t border-slate-800 text-center space-y-2">
-                <p class="text-[11px] text-slate-500">Demo access: mahmud@noblechalets.ch / password</p>
+            <div class="pt-4 border-t border-slate-800 text-center">
                 <a href="/" class="text-xs text-slate-400 hover:text-white transition-colors">
                     ← Back to Guest Landing Page
                 </a>
