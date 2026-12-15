@@ -34,8 +34,8 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.store')->middleware('throttle:5,1');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-// Admin portal
-Route::middleware('admin')->group(function () {
+// Authenticated portal (any user with an assigned role)
+Route::middleware('portal')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/reservations', [SuiteController::class, 'reservationsIndex'])->name('reservations');
     Route::get('/reservations/create', [SuiteController::class, 'reservationCreate'])->name('reservations.create');
@@ -58,11 +58,13 @@ Route::middleware('admin')->group(function () {
     Route::resource('staff', StaffController::class)->except(['show']);
 
     // Users, Roles & Permissions (admin-only)
-    Route::resource('users', UserController::class)->except(['show']);
-    Route::get('/roles', [UserController::class, 'rolesIndex'])->name('roles.index');
-    Route::post('/roles', [UserController::class, 'rolesStore'])->name('roles.store');
-    Route::put('/roles/{role}', [UserController::class, 'rolesUpdate'])->name('roles.update');
-    Route::delete('/roles/{role}', [UserController::class, 'rolesDestroy'])->name('roles.destroy');
-    Route::post('/permissions', [UserController::class, 'permissionsStore'])->name('permissions.store');
-    Route::delete('/permissions/{permission}', [UserController::class, 'permissionsDestroy'])->name('permissions.destroy');
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::get('/roles', [UserController::class, 'rolesIndex'])->name('roles.index');
+        Route::post('/roles', [UserController::class, 'rolesStore'])->name('roles.store');
+        Route::put('/roles/{role}', [UserController::class, 'rolesUpdate'])->name('roles.update');
+        Route::delete('/roles/{role}', [UserController::class, 'rolesDestroy'])->name('roles.destroy');
+        Route::post('/permissions', [UserController::class, 'permissionsStore'])->name('permissions.store');
+        Route::delete('/permissions/{permission}', [UserController::class, 'permissionsDestroy'])->name('permissions.destroy');
+    });
 });

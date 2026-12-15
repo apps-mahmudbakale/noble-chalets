@@ -65,6 +65,14 @@ class RolePermissionSeeder extends Seeder
             'staff.view',
         ]);
 
+        // frontdesk — check-ins, reservations, guests, and room visibility
+        $frontdesk = Role::firstOrCreate(['name' => 'frontdesk', 'guard_name' => 'web']);
+        $frontdesk->syncPermissions([
+            'bookings.view', 'bookings.create', 'bookings.edit',
+            'rooms.view',
+            'guests.view',
+        ]);
+
         // Assign admin role to existing admin user
         $adminUser = User::where('email', 'mahmud@noblechalets.ch')->first();
         if ($adminUser && ! $adminUser->hasRole('admin')) {

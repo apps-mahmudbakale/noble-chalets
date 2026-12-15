@@ -7,20 +7,28 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureUserIsAdmin
+class EnsureUserHasPortalAccess
 {
     /**
-     * Only authenticated admins may reach the PMS admin pages.
+     * Only authenticated users with an assigned role may reach the PMS admin pages.
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! Auth::check() || ! Auth::user()->isAdmin()) {
+        $user = Auth::user();
+
+        if (! $user || ! $user->roles()->exists()) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
             }
 
+            if ($user) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+
             return redirect()->route('login')
-                ->with('error', 'Please sign in with an admin account to continue.');
+                ->with('error', 'Please sign in with an account that has portal access.');
         }
 
         return $next($request);

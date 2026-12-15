@@ -11,7 +11,7 @@ class LoginController extends Controller
 {
     public function showLoginForm(): RedirectResponse|View
     {
-        if (Auth::check() && Auth::user()->isAdmin()) {
+        if (Auth::check()) {
             return redirect()->route('dashboard');
         }
 
@@ -26,13 +26,15 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            if (! Auth::user()->isAdmin()) {
+            $user = Auth::user();
+
+            if (! $user->roles()->exists()) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
                 return back()
-                    ->withErrors(['email' => 'This account does not have admin access.'])
+                    ->withErrors(['email' => 'This account does not have access to the admin portal.'])
                     ->onlyInput('email');
             }
 
