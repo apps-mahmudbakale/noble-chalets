@@ -78,7 +78,7 @@ class AdminAccessTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        foreach (['dashboard', 'reservations', 'accounting', 'reports', 'guests'] as $page) {
+        foreach (['dashboard', 'reservations', 'front-desk', 'accounting', 'reports', 'guests'] as $page) {
             $this->actingAs($admin)->get('/'.$page)->assertOk();
         }
     }

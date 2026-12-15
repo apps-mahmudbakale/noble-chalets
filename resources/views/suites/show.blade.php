@@ -76,7 +76,12 @@
         }
     </script>
 </head>
-<body class="bg-background text-on-surface selection:bg-secondary-container selection:text-on-secondary-container" x-data="{ bookingModalOpen: {{ $errors->any() ? 'true' : 'false' }} }">
+<body class="bg-background text-on-surface selection:bg-secondary-container selection:text-on-secondary-container" x-data="{
+        bookingModalOpen: {{ ((isset($errors) && $errors->any()) || request()->filled('check_in') || request()->filled('check_out')) ? 'true' : 'false' }},
+        checkIn: '{{ old('check_in', request('check_in')) }}',
+        checkOut: '{{ old('check_out', request('check_out')) }}',
+        selectedAlternative: null
+    }">
 
 <!-- TopNavBar -->
 <nav class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-md border-b border-outline-variant/30 shadow-sm" x-data="{ mobileMenuOpen: false }">
@@ -297,8 +302,25 @@
         <p class="text-secondary mb-8">Complete your booking details. Our concierge will confirm availability shortly.</p>
         <form method="POST" action="{{ route('booking.store', $suite) }}" class="space-y-6">
             @csrf
-            @if ($errors->any())
-                <div class="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm">{{ $errors->first() }}</div>
+            @if (isset($errors) && $errors->any())
+                <div class="mb-4 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
+                    <p class="font-semibold mb-2">{{ $errors->first() }}</p>
+                    @if(session('booking_alternatives'))
+                        <p class="mb-2">Select an available stay to fill the dates below:</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach(session('booking_alternatives') as $index => $alternative)
+                                <button type="button"
+                                    @click="checkIn = '{{ $alternative['check_in'] }}'; checkOut = '{{ $alternative['check_out'] }}'; selectedAlternative = {{ $index }}"
+                                    :class="selectedAlternative === {{ $index }} ? 'bg-primary text-white border-primary' : 'bg-white border-red-200 hover:border-primary hover:text-primary'"
+                                    class="px-3 py-2 rounded border transition-colors font-semibold text-left">
+                                    {{ \Carbon\Carbon::parse($alternative['check_in'])->format('d M Y') }} &rarr; {{ \Carbon\Carbon::parse($alternative['check_out'])->format('d M Y') }}
+                                    <span :class="selectedAlternative === {{ $index }} ? 'text-white/80' : 'text-secondary'" class="font-normal">({{ $alternative['nights'] }} {{ \Illuminate\Support\Str::plural('night', $alternative['nights']) }})</span>
+                                </button>
+                            @endforeach
+                        </div>
+                        <p class="mt-2 text-xs text-red-700/80" x-show="selectedAlternative !== null">Dates selected. You can now complete the form again.</p>
+                    @endif
+                </div>
             @endif
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -317,11 +339,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-in</label>
-                    <input type="date" name="check_in" value="{{ old('check_in') }}" min="{{ date('Y-m-d') }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
+                    <input type="date" name="check_in" x-model="checkIn" value="{{ old('check_in', request('check_in')) }}" min="{{ date('Y-m-d') }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
                 </div>
                 <div>
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-out</label>
-                    <input type="date" name="check_out" value="{{ old('check_out') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
+                    <input type="date" name="check_out" x-model="checkOut" value="{{ old('check_out', request('check_out')) }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all outline-none"/>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -329,7 +351,7 @@
                     <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Number of Guests</label>
                     <select name="guests" required class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary appearance-none transition-all outline-none">
                         @for ($i = 1; $i <= ($suite->max_guests ?? 4); $i++)
-                            <option value="{{ $i }}" @selected(old('guests', 1) == $i)>{{ $i }} {{ \Illuminate\Support\Str::plural('Guest', $i) }}</option>
+                            <option value="{{ $i }}" @selected((int) old('guests', request('guests', 1)) === $i)>{{ $i }} {{ \Illuminate\Support\Str::plural('Guest', $i) }}</option>
                         @endfor
                     </select>
                 </div>

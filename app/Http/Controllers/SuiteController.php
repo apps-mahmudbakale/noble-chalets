@@ -32,7 +32,11 @@ class SuiteController extends Controller
         $data['features'] = $this->featuresFromInput($request->input('features'));
         $data['is_available'] = $request->boolean('is_available');
         $data['sort_order'] = (int) $request->input('sort_order', 0);
-        $data['image_url'] = $request->file('image')->store('suites', 'public');
+
+        if ($request->hasFile('image')) {
+            $data['image_url'] = $request->file('image')->store('suites', 'public');
+        }
+
         unset($data['image']);
 
         Suite::create($data);
@@ -64,6 +68,11 @@ class SuiteController extends Controller
         }
 
         unset($data['image']);
+
+        if (! $request->hasFile('image') && array_key_exists('image_url', $data) && trim((string) $data['image_url']) === '') {
+            unset($data['image_url']);
+        }
+
         $suite->update($data);
 
         return redirect()->route('rooms.index')->with('status', 'Room updated successfully.');
@@ -81,7 +90,9 @@ class SuiteController extends Controller
         $data = $this->validatedBookingData($request, $suite);
 
         if ($error = $this->bookingDateConflict($suite, $data)) {
-            return back()->withErrors($error)->withInput();
+            $alternatives = $this->availableDateSuggestions($suite, $data);
+
+            return back()->withErrors($error)->withInput()->with('booking_alternatives', $alternatives);
         }
 
         $booking = $this->createBooking($suite, $data, 'pending');
@@ -89,21 +100,11 @@ class SuiteController extends Controller
         return redirect()->route('booking.confirmation', $booking);
     }
 
-    public function bookingConfirmation(Booking $booking)
+    public function bookingConfirmation(Booking $booking): View
     {
         $booking->load('suite');
-        $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Booking Confirmed | Noble Chalets</title></head><body style="font-family:sans-serif;background:#fff8f5;color:#241a12;padding:48px">';
-        $html .= '<h1>Reservation Request Received</h1>';
-        $html .= '<p>Thank you, '.e($booking->guest_name).'. Our concierge will contact you at '.e($booking->guest_email).'</p>';
-        $html .= '<table cellpadding="8"><tr><td><strong>Reference</strong></td><td>'.e($booking->reference).'</td></tr>';
-        $html .= '<tr><td><strong>Suite</strong></td><td>'.e($booking->suite->name).'</td></tr>';
-        $html .= '<tr><td><strong>Check-in</strong></td><td>'.$booking->check_in->format('d M Y').'</td></tr>';
-        $html .= '<tr><td><strong>Check-out</strong></td><td>'.$booking->check_out->format('d M Y').'</td></tr>';
-        $html .= '<tr><td><strong>Guests</strong></td><td>'.$booking->guests.'</td></tr>';
-        $html .= '<tr><td><strong>Estimated total</strong></td><td>'.e($booking->formattedTotal()).'</td></tr></table>';
-        $html .= '<p>Status: '.e(ucfirst($booking->status)).'</p><p><a href="/">Back to Home</a></p>';
 
-        return response($html.'</body></html>');
+        return view('booking.confirmation', compact('booking'));
     }
 
     public function reservationCreate(): View
@@ -130,7 +131,15 @@ class SuiteController extends Controller
             return back()->withErrors($error)->withInput();
         }
 
-        $this->createBooking($suite, $data, $meta['status']);
+        $booking = $this->createBooking($suite, $data, $meta['status']);
+
+        if (in_array($meta['status'], ['checked_in', 'checked_out'], true)) {
+            $booking->forceFill(['checked_in_at' => now()])->save();
+        }
+
+        if ($meta['status'] === 'checked_out') {
+            $booking->forceFill(['checked_out_at' => now()])->save();
+        }
 
         return redirect()->route('reservations')->with('status', 'Booking created successfully.');
     }
@@ -140,14 +149,93 @@ class SuiteController extends Controller
         $bookings = Booking::with('suite')
             ->orderByDesc('check_in')
             ->get();
+        $today = today()->toDateString();
         $stats = [
             'total' => $bookings->count(),
             'pending' => $bookings->where('status', 'pending')->count(),
             'confirmed' => $bookings->where('status', 'confirmed')->count(),
-            'revenue' => $bookings->where('status', 'confirmed')->sum('total_amount'),
+            'checked_in' => $bookings->where('status', 'checked_in')->count(),
+            'due_check_out' => $bookings->where('status', 'checked_in')
+                ->filter(fn (Booking $booking) => $booking->check_out->toDateString() <= $today)
+                ->count(),
+            'revenue' => $bookings->whereIn('status', Booking::COMPLETED_STATUSES)->sum('total_amount'),
         ];
 
         return view('reservations.index', compact('bookings', 'stats'));
+    }
+
+    public function frontDesk(): View
+    {
+        $today = today();
+
+        $arrivals = Booking::with('suite')
+            ->where('status', 'confirmed')
+            ->where('check_in', '<=', $today)
+            ->where('check_out', '>', $today)
+            ->orderBy('check_in')
+            ->get();
+
+        $upcomingArrivals = Booking::with('suite')
+            ->where('status', 'confirmed')
+            ->where('check_in', '>', $today)
+            ->orderBy('check_in')
+            ->limit(10)
+            ->get();
+
+        $dueCheckOuts = Booking::with('suite')
+            ->where('status', 'checked_in')
+            ->where('check_out', '<=', $today)
+            ->orderBy('check_out')
+            ->get();
+
+        $inHouse = Booking::with('suite')
+            ->where('status', 'checked_in')
+            ->where('check_out', '>', $today)
+            ->orderBy('check_out')
+            ->get();
+
+        $stats = [
+            'arrivals' => $arrivals->count(),
+            'in_house' => $inHouse->count() + $dueCheckOuts->count(),
+            'due_check_out' => $dueCheckOuts->count(),
+            'upcoming_arrivals' => $upcomingArrivals->count(),
+        ];
+
+        return view('front-desk.index', compact(
+            'arrivals',
+            'upcomingArrivals',
+            'dueCheckOuts',
+            'inHouse',
+            'stats'
+        ));
+    }
+
+    public function reservationCheckIn(Booking $booking): RedirectResponse
+    {
+        if ($booking->status !== 'confirmed') {
+            return back()->with('error', 'Only confirmed bookings can be checked in.');
+        }
+
+        $booking->forceFill([
+            'status' => 'checked_in',
+            'checked_in_at' => now(),
+        ])->save();
+
+        return back()->with('status', $booking->guest_name.' has been checked in.');
+    }
+
+    public function reservationCheckOut(Booking $booking): RedirectResponse
+    {
+        if ($booking->status !== 'checked_in') {
+            return back()->with('error', 'Only checked-in guests can be checked out.');
+        }
+
+        $booking->forceFill([
+            'status' => 'checked_out',
+            'checked_out_at' => now(),
+        ])->save();
+
+        return back()->with('status', $booking->guest_name.' has been checked out.');
     }
 
     public function reservationUpdate(Request $request, Booking $booking): RedirectResponse
@@ -155,7 +243,21 @@ class SuiteController extends Controller
         $data = $request->validate([
             'status' => ['required', 'in:'.implode(',', Booking::STATUSES)],
         ]);
-        $booking->update(['status' => $data['status']]);
+
+        $attributes = ['status' => $data['status']];
+
+        if (in_array($data['status'], ['pending', 'confirmed', 'cancelled'], true)) {
+            $attributes['checked_in_at'] = null;
+            $attributes['checked_out_at'] = null;
+        } elseif ($data['status'] === 'checked_in' && ! $booking->checked_in_at) {
+            $attributes['checked_in_at'] = now();
+            $attributes['checked_out_at'] = null;
+        } elseif ($data['status'] === 'checked_out') {
+            $attributes['checked_in_at'] = $booking->checked_in_at ?? now();
+            $attributes['checked_out_at'] = $booking->checked_out_at ?? now();
+        }
+
+        $booking->update($attributes);
 
         return back()->with('status', 'Booking updated.');
     }
@@ -190,12 +292,62 @@ class SuiteController extends Controller
     {
         $conflict = Booking::query()
             ->where('suite_id', $suite->id)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', Booking::BLOCKING_STATUSES)
             ->where('check_in', '<', $data['check_out'])
             ->where('check_out', '>', $data['check_in'])
             ->exists();
 
-        return $conflict ? ['check_in' => 'Those dates are not available.'] : null;
+        return $conflict ? ['check_in' => 'Those dates are not available. Here are the next available options.'] : null;
+    }
+
+    /**
+     * Find the next open windows with the same stay length as the requested dates.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<int, array{check_in: string, check_out: string, nights: int}>
+     */
+    private function availableDateSuggestions(Suite $suite, array $data): array
+    {
+        $nights = max(1, CarbonImmutable::parse($data['check_in'])
+            ->diffInDays(CarbonImmutable::parse($data['check_out'])));
+
+        $booked = Booking::query()
+            ->where('suite_id', $suite->id)
+            ->whereIn('status', Booking::BLOCKING_STATUSES)
+            ->where('check_out', '>', today()->toDateString())
+            ->orderBy('check_in')
+            ->get(['check_in', 'check_out']);
+
+        $candidate = max(today()->toDateString(), CarbonImmutable::parse($data['check_in'])->toDateString());
+        $suggestions = [];
+
+        // Look up to a year ahead, but stop once we have a few choices.
+        for ($attempt = 0; $attempt < 365 && count($suggestions) < 3; $attempt++) {
+            $checkIn = CarbonImmutable::parse($candidate);
+            $checkOut = $checkIn->addDays($nights);
+
+            $conflict = $booked->first(
+                fn (Booking $booking) => $booking->check_in < $checkOut && $booking->check_out > $checkIn
+            );
+
+            if (! $conflict) {
+                $suggestions[] = [
+                    'check_in' => $checkIn->toDateString(),
+                    'check_out' => $checkOut->toDateString(),
+                    'nights' => $nights,
+                ];
+                $candidate = $checkOut->addDay()->toDateString();
+
+                continue;
+            }
+
+            $candidate = $conflict->check_out->toDateString();
+            if ($candidate < today()->toDateString()) {
+                $candidate = today()->toDateString();
+            }
+        }
+
+        return $suggestions;
     }
 
     /**
@@ -243,10 +395,15 @@ class SuiteController extends Controller
             ],
             'tagline' => ['nullable', 'string', 'max:255'],
             'image' => [
-                $suite ? 'nullable' : 'required',
+                'nullable',
                 'image',
                 'mimes:jpeg,jpg,png,webp',
                 'max:4096',
+            ],
+            'image_url' => [
+                $suite ? 'nullable' : 'required_without:image',
+                'string',
+                'max:2048',
             ],
             'price_per_night' => ['required', 'numeric', 'min:0'],
             'currency' => ['required', 'string', 'max:10'],

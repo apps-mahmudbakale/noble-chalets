@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 
 /**
  * @extends Factory<User>
@@ -41,7 +42,10 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'admin',
-        ]);
+        ])->afterCreating(function (User $user) {
+            $role = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+            $user->syncRoles($role);
+        });
     }
 
     /**

@@ -3,10 +3,11 @@
         $suiteOptions = $suites->mapWithKeys(fn ($suite) => [
             $suite->id => $suite->name.' — '.\App\Models\Suite::money($suite->price_per_night, $suite->currency).' / night',
         ])->all();
-        $statusOptions = array_combine(
-            \App\Models\Booking::STATUSES,
-            array_map('ucfirst', \App\Models\Booking::STATUSES),
-        );
+        $statusOptions = collect(\App\Models\Booking::STATUSES)
+            ->mapWithKeys(fn ($status) => [
+                $status => \Illuminate\Support\Str::headline(str_replace('_', ' ', $status)),
+            ])
+            ->all();
     @endphp
 
     <div class="max-w-4xl">

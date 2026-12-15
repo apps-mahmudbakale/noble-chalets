@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('bookings', function (Blueprint $table) {
+            if (! Schema::hasColumn('bookings', 'checked_in_at')) {
+                $table->timestamp('checked_in_at')->nullable()->after('status');
+            }
+
+            if (! Schema::hasColumn('bookings', 'checked_out_at')) {
+                $table->timestamp('checked_out_at')->nullable()->after('checked_in_at');
+            }
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('bookings', function (Blueprint $table) {
+            if (Schema::hasColumn('bookings', 'checked_out_at')) {
+                $table->dropColumn('checked_out_at');
+            }
+
+            if (Schema::hasColumn('bookings', 'checked_in_at')) {
+                $table->dropColumn('checked_in_at');
+            }
+        });
+    }
+};

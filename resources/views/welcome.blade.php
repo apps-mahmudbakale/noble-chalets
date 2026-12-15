@@ -37,36 +37,37 @@
             </p>
 
 <!-- Booking Widget -->
-<div class="glass-card rounded-lg p-6 md:p-10 max-w-5xl mx-auto shadow-2xl translate-y-12 animate-slide-up flex flex-col md:flex-row gap-6 items-end text-on-surface border border-outline-variant/50">
+<form action="{{ url('/') }}#suites" method="GET" class="glass-card rounded-lg p-6 md:p-10 max-w-5xl mx-auto shadow-2xl translate-y-12 animate-slide-up flex flex-col md:flex-row gap-6 items-end text-on-surface border border-outline-variant/50">
 <div class="w-full text-left">
 <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-in</label>
 <div class="relative">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary" data-icon="calendar_today">calendar_today</span>
-<input class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all text-sm" type="date"/>
+<input name="check_in" value="{{ request('check_in') }}" min="{{ date('Y-m-d') }}" class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all text-sm" type="date" required/>
 </div>
 </div>
 <div class="w-full text-left">
 <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Check-out</label>
 <div class="relative">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary" data-icon="event">event</span>
-<input class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all text-sm" type="date"/>
+<input name="check_out" value="{{ request('check_out') }}" min="{{ date('Y-m-d', strtotime('+1 day')) }}" class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary transition-all text-sm" type="date" required/>
 </div>
 </div>
 <div class="w-full text-left">
 <label class="block font-label-sm text-label-sm text-primary uppercase tracking-wider mb-2">Guests</label>
 <div class="relative">
 <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary" data-icon="group">group</span>
-<select class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary appearance-none transition-all text-sm">
-<option>1 Guest</option>
-<option>2 Guests</option>
-<option>3+ Guests</option>
+<select name="guests" class="w-full pl-10 pr-4 py-3 bg-white border border-outline-variant rounded focus:ring-1 focus:ring-primary focus:border-primary appearance-none transition-all text-sm">
+<option value="1" @selected(request('guests', 1) == 1)>1 Guest</option>
+<option value="2" @selected(request('guests') == 2)>2 Guests</option>
+<option value="3" @selected(request('guests') == 3)>3 Guests</option>
+<option value="4" @selected(request('guests') == 4)>4+ Guests</option>
 </select>
 </div>
 </div>
-<a href="#suites" class="w-full bg-primary text-white py-3.5 px-10 rounded font-headline-md text-body-md font-bold hover:brightness-110 transition-all shadow-lg active:scale-95 whitespace-nowrap uppercase tracking-widest text-center">
+<button type="submit" class="w-full bg-primary text-white py-3.5 px-10 rounded font-headline-md text-body-md font-bold hover:brightness-110 transition-all shadow-lg active:scale-95 whitespace-nowrap uppercase tracking-widest text-center">
     Search Availability
-</a>
-</div>
+</button>
+</form>
 </div>
 </section>
 
@@ -77,8 +78,17 @@
 <div class="text-center md:text-left">
 <h2 class="font-display text-headline-lg md:text-5xl text-primary mb-4">Our Signature Suites</h2>
 <div class="h-0.5 w-32 bg-primary mx-auto md:mx-0"></div>
+@if(request()->filled('check_in') || request()->filled('check_out') || request()->filled('guests'))
+<p class="mt-4 text-secondary font-body-sm">
+    Showing suites
+    @if(request()->filled('guests')) for {{ request('guests') }} {{ \Illuminate\Support\Str::plural('guest', (int) request('guests')) }} @endif
+    @if(request()->filled('check_in')) from {{ \Carbon\Carbon::parse(request('check_in'))->format('d M Y') }} @endif
+    @if(request()->filled('check_out')) to {{ \Carbon\Carbon::parse(request('check_out'))->format('d M Y') }} @endif
+    <a href="{{ url('/') }}#suites" class="text-primary underline ml-2">Clear</a>
+</p>
+@endif
 </div>
-<a class="text-primary font-label-md flex items-center gap-2 hover:gap-3 transition-all uppercase tracking-widest font-bold" href="/rooms">
+<a class="text-primary font-label-md flex items-center gap-2 hover:gap-3 transition-all uppercase tracking-widest font-bold" href="#suites">
     Browse All {{ count($suites ?? []) }} Residences <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
 </a>
 </div>
@@ -124,13 +134,19 @@
     </div>
 </div>
 <div class="p-8 pt-0">
-    <a href="{{ route('suite.show', $suite->id) }}" class="w-full block text-center py-3.5 rounded border border-primary text-primary font-label-md font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all">
+    <a href="{{ route('suite.show', array_filter(['suite' => $suite->id, 'check_in' => request('check_in'), 'check_out' => request('check_out'), 'guests' => request('guests')])) }}" class="w-full block text-center py-3.5 rounded border border-primary text-primary font-label-md font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all">
         Details &amp; Reserve
     </a>
 </div>
 </div>
 @empty
-<p class="text-center text-secondary col-span-3 py-12">No suites available at this moment.</p>
+<p class="text-center text-secondary col-span-3 py-12">
+    @if(request()->filled('check_in') || request()->filled('check_out') || request()->filled('guests'))
+        No suites match your search. <a href="{{ url('/') }}#suites" class="text-primary underline">Clear search</a>
+    @else
+        No suites available at this moment.
+    @endif
+</p>
 @endforelse
 </div>
 </div>

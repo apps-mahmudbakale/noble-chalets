@@ -1,7 +1,7 @@
 <x-layout title="Executive Dashboard" subtitle="Real-time property metrics and occupancy status for Noble Chalets">
     <div class="space-y-6">
         <!-- Top Stats Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
             <x-stat-card 
                 title="Occupancy Rate" 
                 :value="$stats['occupancy_rate'] . '%'" 
@@ -20,6 +20,11 @@
                 title="Pending Check-Ins" 
                 :value="$stats['pending_check_ins'] . ' ' . ($stats['pending_check_ins'] === 1 ? 'Guest' : 'Guests')" 
                 subtitle="Expected arrival today" />
+
+            <x-stat-card 
+                title="Due Check-Outs" 
+                :value="$stats['due_check_outs'] . ' ' . ($stats['due_check_outs'] === 1 ? 'Guest' : 'Guests')" 
+                subtitle="Checkout date reached or overdue" />
 
             <x-stat-card 
                 title="Room Status" 
@@ -91,6 +96,10 @@
                                     <td class="py-3.5 px-4">
                                         @if($booking->status === 'confirmed')
                                             <x-badge type="success">Confirmed</x-badge>
+                                        @elseif($booking->status === 'checked_in')
+                                            <x-badge type="info">Checked In</x-badge>
+                                        @elseif($booking->status === 'checked_out')
+                                            <x-badge type="neutral">Checked Out</x-badge>
                                         @elseif($booking->status === 'pending')
                                             <x-badge type="warning">Pending</x-badge>
                                         @else
@@ -164,7 +173,7 @@
                             <span>New Booking</span>
                             <span>→</span>
                         </a>
-                        <a href="/reservations" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-semibold text-on-primary transition-all">
+                        <a href="{{ route('front-desk') }}" class="w-full flex items-center justify-between p-3 rounded-lg bg-primary/20 hover:bg-primary/30 text-xs font-semibold text-on-primary transition-all">
                             <span>Check-In Guest</span>
                             <span>→</span>
                         </a>

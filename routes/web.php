@@ -11,7 +11,13 @@ use Illuminate\Support\Facades\Route;
 
 // Public guest portal
 Route::get('/', function () {
-    $suites = Suite::where('is_available', true)->orderBy('sort_order')->get();
+    $query = Suite::where('is_available', true)->orderBy('sort_order');
+
+    if (request()->filled('guests')) {
+        $query->where('max_guests', '>=', (int) request('guests'));
+    }
+
+    $suites = $query->get();
 
     return view('welcome', compact('suites'));
 });
@@ -34,8 +40,11 @@ Route::middleware('admin')->group(function () {
     Route::get('/reservations', [SuiteController::class, 'reservationsIndex'])->name('reservations');
     Route::get('/reservations/create', [SuiteController::class, 'reservationCreate'])->name('reservations.create');
     Route::post('/reservations', [SuiteController::class, 'reservationStore'])->name('reservations.store');
+    Route::post('/reservations/{booking}/check-in', [SuiteController::class, 'reservationCheckIn'])->name('reservations.check-in');
+    Route::post('/reservations/{booking}/check-out', [SuiteController::class, 'reservationCheckOut'])->name('reservations.check-out');
     Route::put('/reservations/{booking}', [SuiteController::class, 'reservationUpdate'])->name('reservations.update');
     Route::delete('/reservations/{booking}', [SuiteController::class, 'reservationDestroy'])->name('reservations.destroy');
+    Route::get('/front-desk', [SuiteController::class, 'frontDesk'])->name('front-desk');
     Route::get('/accounting', fn () => view('accounting.index'))->name('accounting');
     Route::get('/reports', fn () => view('reports.index'))->name('reports');
     Route::get('/guests', fn () => view('guests.index'))->name('guests');

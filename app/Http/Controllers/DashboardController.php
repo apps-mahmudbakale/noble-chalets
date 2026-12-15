@@ -21,7 +21,7 @@ class DashboardController extends Controller
 
         // Calculate occupancy rate
         $totalSuites = Suite::count();
-        $occupiedToday = Booking::where('status', 'confirmed')
+        $occupiedToday = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
             ->where('check_in', '<=', $today)
             ->where('check_out', '>', $today)
             ->distinct('suite_id')
@@ -37,18 +37,18 @@ class DashboardController extends Controller
         $occupancyChange = $prevMonthOccupancy > 0 ? (($occupancyRate - $prevMonthOccupancy) / $prevMonthOccupancy) * 100 : 0;
 
         // Calculate monthly revenue
-        $monthlyRevenue = Booking::where('status', 'confirmed')
+        $monthlyRevenue = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
             ->whereBetween('check_in', [$startOfMonth, $endOfMonth])
             ->sum('total_amount');
 
-        $prevMonthRevenue = Booking::where('status', 'confirmed')
+        $prevMonthRevenue = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
             ->whereBetween('check_in', [$prevMonthStart, $prevMonthEnd])
             ->sum('total_amount');
 
         $revenueChange = $prevMonthRevenue > 0 ? (($monthlyRevenue - $prevMonthRevenue) / $prevMonthRevenue) * 100 : 0;
 
         // Calculate ADR (Average Daily Rate)
-        $confirmedBookings = Booking::where('status', 'confirmed')
+        $confirmedBookings = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
             ->whereBetween('check_in', [$startOfMonth, $endOfMonth])
             ->get();
 
@@ -58,16 +58,22 @@ class DashboardController extends Controller
 
         $adr = $totalNights > 0 ? $monthlyRevenue / $totalNights : 0;
 
-        // Pending check-ins today
-        $pendingCheckIns = Booking::whereIn('status', ['pending', 'confirmed'])
-            ->whereDate('check_in', $today)
+        // Confirmed guests ready to check in (arrivals today or overdue)
+        $pendingCheckIns = Booking::where('status', 'confirmed')
+            ->where('check_in', '<=', $today)
+            ->where('check_out', '>', $today)
+            ->count();
+
+        // Checked-in guests whose checkout date is today or earlier
+        $dueCheckOuts = Booking::where('status', 'checked_in')
+            ->where('check_out', '<=', $today)
             ->count();
 
         // Weekly occupancy forecast (next 7 days)
         $weeklyForecast = [];
         for ($i = 0; $i < 7; $i++) {
             $date = $today->copy()->addDays($i);
-            $occupied = Booking::where('status', 'confirmed')
+            $occupied = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
                 ->where('check_in', '<=', $date)
                 ->where('check_out', '>', $date)
                 ->distinct('suite_id')
@@ -90,7 +96,7 @@ class DashboardController extends Controller
         $totalBookings = Booking::count();
 
         // Room status summary
-        $confirmedBookingsToday = Booking::where('status', 'confirmed')
+        $confirmedBookingsToday = Booking::whereIn('status', ['confirmed', 'checked_in'])
             ->where('check_in', '<=', $today)
             ->where('check_out', '>', $today)
             ->pluck('suite_id')
@@ -114,6 +120,7 @@ class DashboardController extends Controller
             'revenue_change' => round($revenueChange, 1),
             'adr' => $adr,
             'pending_check_ins' => $pendingCheckIns,
+            'due_check_outs' => $dueCheckOuts,
             'ready_rooms' => $readyRooms,
             'in_progress_rooms' => $inProgressRooms,
             'pending_clean_rooms' => $pendingCleanRooms,
@@ -138,7 +145,7 @@ class DashboardController extends Controller
 
         for ($i = 0; $i < $days; $i++) {
             $date = $start->copy()->addDays($i);
-            $occupied = Booking::where('status', 'confirmed')
+            $occupied = Booking::whereIn('status', Booking::COMPLETED_STATUSES)
                 ->where('check_in', '<=', $date)
                 ->where('check_out', '>', $date)
                 ->distinct('suite_id')

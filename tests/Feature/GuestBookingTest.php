@@ -85,6 +85,43 @@ class GuestBookingTest extends TestCase
             ->assertSee('₦ 450,000');
     }
 
+    public function test_conflicting_dates_suggest_next_available_dates(): void
+    {
+        $suite = $this->suite();
+
+        Booking::create([
+            'reference' => 'NC-TEST01',
+            'suite_id' => $suite->id,
+            'guest_name' => 'Existing Guest',
+            'guest_email' => 'existing@example.com',
+            'check_in' => now()->addDays(3)->toDateString(),
+            'check_out' => now()->addDays(6)->toDateString(),
+            'guests' => 1,
+            'total_amount' => 0,
+            'currency' => 'NGN',
+            'status' => 'confirmed',
+        ]);
+
+        $response = $this->from(route('suite.show', $suite))
+            ->post(route('booking.store', $suite), [
+                'guest_name' => 'Ada Okafor',
+                'guest_email' => 'ada@example.com',
+                'check_in' => now()->addDays(4)->toDateString(),
+                'check_out' => now()->addDays(6)->toDateString(),
+                'guests' => 1,
+            ]);
+
+        $response->assertRedirect(route('suite.show', $suite));
+        $response->assertSessionHasErrors('check_in');
+        $response->assertSessionHas('booking_alternatives', function ($alternatives) {
+            return count($alternatives) === 3
+                && $alternatives[0]['check_in'] === now()->addDays(6)->toDateString()
+                && $alternatives[0]['check_out'] === now()->addDays(8)->toDateString();
+        });
+
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
     public function test_admin_can_update_and_delete_a_booking(): void
     {
         $suite = $this->suite();
