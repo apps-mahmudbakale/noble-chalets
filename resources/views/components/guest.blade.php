@@ -107,5 +107,7 @@
 </head>
 <body class="bg-background text-on-surface selection:bg-secondary-container selection:text-on-secondary-container">
     {{ $slot }}
+
+    <x-whatsapp-float />
 </body>
 </html>

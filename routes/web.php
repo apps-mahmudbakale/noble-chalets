@@ -29,6 +29,10 @@ Route::get('/suite/{suite}', function (Suite $suite) {
 Route::post('/suite/{suite}/book', [SuiteController::class, 'bookingStore'])->name('booking.store');
 Route::get('/booking/{booking}/confirmation', [SuiteController::class, 'bookingConfirmation'])->name('booking.confirmation');
 
+Route::get('/contact', function () {
+    return view('contact');
+})->name('contact');
+
 // Authentication
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.store')->middleware('throttle:5,1');

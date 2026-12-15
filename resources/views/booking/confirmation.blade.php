@@ -124,6 +124,69 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Payment Details -->
+                    <div class="mt-8 rounded-xl border border-primary/15 bg-surface-container-low p-6 md:p-7">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <span class="material-symbols-outlined text-primary">account_balance</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-label-sm text-label-sm uppercase tracking-[0.2em] text-secondary font-bold mb-2">Payment Details</p>
+                                <h3 class="font-display text-xl text-primary mb-4">Make payment to this account</h3>
+
+                                <div class="bg-white rounded-lg border border-outline-variant/40 p-5 mb-5">
+                                    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div>
+                                            <dt class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-1">Account Number</dt>
+                                            <dd class="font-body-md text-on-surface font-bold text-lg tracking-wide">0029915468</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-1">Account Name</dt>
+                                            <dd class="font-body-md text-on-surface font-semibold">Noble Chalet Services</dd>
+                                        </div>
+                                        <div>
+                                            <dt class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-1">Bank</dt>
+                                            <dd class="font-body-md text-on-surface font-semibold">Jaiz Bank</dd>
+                                        </div>
+                                    </dl>
+                                </div>
+
+                                <p class="font-body-sm text-secondary mb-4">
+                                    After payment, please send your evidence of payment to our WhatsApp or call us so we can confirm your reservation quickly.
+                                </p>
+
+                                <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+                                    <a
+                                        href="https://wa.me/2348130692233?text={{ urlencode('Hello Noble Chalets, I have made payment for booking reference ' . $booking->reference . '. Here is my evidence of payment.') }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white px-5 py-3 rounded font-label-md font-bold uppercase tracking-widest hover:brightness-110 transition-all shadow-sm active:scale-95"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" class="w-5 h-5 fill-current" aria-hidden="true">
+                                            <path d="M16.02 5.32c-5.87 0-10.64 4.77-10.64 10.64 0 1.87.49 3.7 1.42 5.31l-1.51 5.52 5.65-1.48a10.58 10.58 0 0 0 5.08 1.29h.01c5.86 0 10.63-4.77 10.63-10.64 0-2.84-1.1-5.52-3.12-7.53a10.56 10.56 0 0 0-7.52-3.11Zm0 19.49h-.01a8.83 8.83 0 0 1-4.5-1.23l-.32-.19-3.35.88.89-3.27-.21-.34a8.82 8.82 0 0 1-1.35-4.7c0-4.88 3.97-8.85 8.86-8.85 2.36 0 4.58.92 6.25 2.6a8.78 8.78 0 0 1 2.59 6.26c0 4.88-3.97 8.84-8.85 8.84Zm4.86-6.62c-.27-.13-1.58-.78-1.83-.87-.25-.09-.43-.13-.61.13-.18.27-.7.87-.86 1.05-.16.18-.32.2-.59.07-.27-.13-1.13-.42-2.15-1.33-.79-.71-1.33-1.58-1.49-1.85-.16-.27-.02-.41.12-.55.12-.12.27-.32.4-.47.13-.16.18-.27.27-.45.09-.18.04-.34-.02-.47-.07-.13-.61-1.47-.84-2.01-.22-.53-.44-.46-.61-.47h-.52c-.18 0-.47.07-.72.34-.25.27-.95.93-.95 2.26 0 1.33.97 2.62 1.11 2.8.13.18 1.91 2.92 4.63 4.09.65.28 1.15.45 1.54.57.65.21 1.24.18 1.71.11.52-.08 1.58-.65 1.8-1.27.22-.62.22-1.16.16-1.27-.07-.11-.25-.18-.52-.31Z"/>
+                                        </svg>
+                                        Send Payment Evidence
+                                    </a>
+                                    <a href="tel:+234803464007" class="inline-flex items-center justify-center gap-2 border border-primary text-primary px-5 py-3 rounded font-label-md font-bold uppercase tracking-widest hover:bg-primary hover:text-white transition-all">
+                                        <span class="material-symbols-outlined text-lg">call</span>
+                                        Call Us
+                                    </a>
+                                </div>
+
+                                <div class="mt-4 flex flex-col sm:flex-row gap-2 sm:gap-6 text-sm text-secondary">
+                                    <a href="tel:+234803464007" class="inline-flex items-center gap-2 hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-base text-primary">phone</span>
+                                        +234 803 464 007
+                                    </a>
+                                    <a href="tel:+2348130692233" class="inline-flex items-center gap-2 hover:text-primary transition-colors">
+                                        <span class="material-symbols-outlined text-base text-primary">phone</span>
+                                        +234 813 069 2233
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Card footer -->

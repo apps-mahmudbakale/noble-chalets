@@ -231,7 +231,7 @@
                         <div class="bg-surface-container rounded-xl p-6">
                             <h3 class="font-label-md text-primary uppercase tracking-wider mb-4">Have Questions?</h3>
                             <p class="font-body-sm text-secondary mb-4">Contact our concierge team for more information or special requests.</p>
-                            <a href="/#contact" class="inline-flex items-center gap-2 text-primary font-label-md font-bold uppercase tracking-wider hover:gap-3 transition-all">
+                            <a href="{{ route('contact') }}" class="inline-flex items-center gap-2 text-primary font-label-md font-bold uppercase tracking-wider hover:gap-3 transition-all">
                                 Contact Us
                                 <span class="material-symbols-outlined text-sm">arrow_forward</span>
                             </a>
@@ -282,7 +282,7 @@
         <div class="flex flex-col gap-4 items-center">
             <a href="/" class="font-body-sm text-outline-variant hover:text-white transition-colors">Back to Home</a>
             <a href="/#suites" class="font-body-sm text-outline-variant hover:text-white transition-colors">All Suites</a>
-            <a href="/#contact" class="font-body-sm text-outline-variant hover:text-white transition-colors">Contact</a>
+            <a href="{{ route('contact') }}" class="font-body-sm text-outline-variant hover:text-white transition-colors">Contact</a>
         </div>
         <div class="flex flex-col gap-4 items-center md:items-end">
             <p class="font-body-sm text-outline-variant">© 2024 Noble Chalets.</p>
@@ -371,6 +371,8 @@
         </form>
     </div>
 </div>
+
+<x-whatsapp-float />
 
 </body>
 </html>
